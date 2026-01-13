@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentinelSight - AI Video Analytics</title>
+    <meta name="description"
+        content="AI-powered multi-camera video analytics platform with real-time detection and alerts">
+    <link rel="stylesheet" href="/static/styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">🎯</span>
+                <span class="logo-text">SentinelSight</span>
+            </div>
+        </div>
+        <div class="header-center">
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-view="dashboard">Dashboard</button>
+                <button class="nav-tab" data-view="cameras">Cameras</button>
+                <button class="nav-tab" data-view="events">Events</button>
+                <button class="nav-tab" data-view="zones">Zones</button>
+                <button class="nav-tab" data-view="analytics">Analytics</button>
+                <button class="nav-tab" data-view="settings">Settings</button>
+            </nav>
+        </div>
+        <div class="header-right">
+            <div class="system-status" id="system-status">
+                <span class="status-dot online"></span>
+                <span class="status-text">System Online</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard View -->
+        <section id="view-dashboard" class="view active">
+            <div class="dashboard-grid">
+                <!-- Stats Cards -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-icon cameras">📹</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-cameras-online">0</span>
+                            <span class="stat-label">Cameras Online</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon events">⚠️</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-events-today">0</span>
+                            <span class="stat-label">Events Today</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon alerts">🚨</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-intrusions">0</span>
+                            <span class="stat-label">Intrusions</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon fps">⚡</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="stat-avg-fps">0</span>
+                            <span class="stat-label">Avg FPS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid -->
+                <div class="dashboard-main">
+                    <!-- Camera Previews -->
+                    <div class="panel camera-previews-panel">
+                        <div class="panel-header">
+                            <h2>📹 Live Cameras</h2>
+                            <button class="btn btn-primary btn-sm" id="add-camera-btn">+ Add Camera</button>
+                        </div>
+                        <div class="camera-grid" id="camera-grid">
+                            <div class="empty-state">
+                                <span class="empty-icon">📷</span>
+                                <p>No cameras configured</p>
+                                <button class="btn btn-primary" id="add-first-camera-btn">Add Your First Camera</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event Feed -->
+                    <div class="panel event-feed-panel">
+                        <div class="panel-header">
+                            <h2>🔔 Recent Events</h2>
+                            <button class="btn btn-ghost btn-sm" onclick="app.loadEvents()">Refresh</button>
+                        </div>
+                        <div class="event-feed" id="event-feed">
+                            <div class="empty-state">
+                                <span class="empty-icon">✨</span>
+                                <p>No events yet</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cameras View -->
+        <section id="view-cameras" class="view">
+            <div class="view-header">
+                <h1>Camera Management</h1>
+                <button class="btn btn-primary" id="add-camera-btn-2">+ Add Camera</button>
+            </div>
+            <div class="cameras-table-container">
+                <table class="data-table" id="cameras-table">
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>Name</th>
+                            <th>Location</th>
+                            <th>RTSP URL</th>
+                            <th>FPS</th>
+                            <th>Zones</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cameras-table-body">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Events View -->
+        <section id="view-events" class="view">
+            <div class="view-header">
+                <h1>Event Log</h1>
+                <div class="event-filters">
+                    <select id="filter-camera" class="filter-select">
+                        <option value="">All Cameras</option>
+                    </select>
+                    <select id="filter-rule" class="filter-select">
+                        <option value="">All Rules</option>
+                        <option value="intrusion">Intrusion</option>
+                        <option value="loitering">Loitering</option>
+                    </select>
+                    <input type="datetime-local" id="filter-from" class="filter-input" placeholder="From">
+                    <input type="datetime-local" id="filter-to" class="filter-input" placeholder="To">
+                    <button class="btn btn-primary" onclick="app.applyEventFilters()">Apply</button>
+                </div>
+            </div>
+            <div class="events-grid" id="events-grid">
+            </div>
+            <div class="pagination" id="events-pagination">
+            </div>
+        </section>
+
+        <!-- Zones View -->
+        <section id="view-zones" class="view">
+            <div class="view-header">
+                <h1>Zone Configuration</h1>
+            </div>
+            <div class="zones-container">
+                <div class="zone-editor-panel">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>Select Camera</h2>
+                        </div>
+                        <select id="zone-camera-select" class="filter-select full-width">
+                            <option value="">-- Select Camera --</option>
+                        </select>
+
+                        <div class="zone-form" id="zone-form" style="display: none;">
+                            <h3>Add New Zone</h3>
+                            <div class="form-group">
+                                <label>Zone Name</label>
+                                <input type="text" id="zone-name" class="form-input"
+                                    placeholder="e.g., Restricted Area">
+                            </div>
+                            <div class="form-group">
+                                <label>Rule Type</label>
+                                <select id="zone-rule" class="form-input">
+                                    <option value="intrusion">Intrusion Detection</option>
+                                    <option value="loitering">Loitering Detection</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="loiter-params" style="display: none;">
+                                <label>Loiter Threshold (seconds)</label>
+                                <input type="number" id="zone-loiter-seconds" class="form-input" value="10" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label>Zone Color</label>
+                                <input type="color" id="zone-color" class="form-input" value="#ff0000">
+                            </div>
+                            <div class="form-group">
+                                <label>Coordinates (JSON array of [x, y] points)</label>
+                                <textarea id="zone-coordinates" class="form-textarea"
+                                    placeholder='[[100, 100], [300, 100], [300, 300], [100, 300]]'></textarea>
+                            </div>
+                            <button class="btn btn-primary full-width" onclick="app.saveZone()">Save Zone</button>
+                        </div>
+
+                        <div class="zones-list" id="zones-list">
+                        </div>
+                    </div>
+                </div>
+                <div class="zone-preview-panel">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>Preview</h2>
+                        </div>
+                        <div class="zone-preview" id="zone-preview">
+                            <div class="empty-state">
+                                <p>Select a camera to preview zones</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics View -->
+        <section id="view-analytics" class="view">
+            <div class="view-header">
+                <h1>📊 Analytics & Heatmaps</h1>
+            </div>
+            <div class="zones-container">
+                <div class="zone-editor-panel">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>Select Camera for Heatmap</h2>
+                        </div>
+                        <select id="heatmap-camera-select" class="filter-select full-width">
+                            <option value="">-- Select Camera --</option>
+                        </select>
+
+                        <div id="heatmap-stats" style="margin-top: 16px; display: none;">
+                            <h3>Detection Statistics</h3>
+                            <div class="meta-item">
+                                <span class="meta-label">Total Detections</span>
+                                <span class="meta-value" id="heatmap-total">0</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Duration</span>
+                                <span class="meta-value" id="heatmap-duration">-</span>
+                            </div>
+                            <div style="margin-top: 16px; display: flex; gap: 8px;">
+                                <button class="btn btn-primary btn-sm" onclick="app.saveHeatmap()">Save Image</button>
+                                <button class="btn btn-danger btn-sm" onclick="app.resetHeatmap()">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="zone-preview-panel">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>Heatmap Visualization</h2>
+                        </div>
+                        <div class="zone-preview" id="heatmap-preview">
+                            <div class="empty-state">
+                                <p>Select a camera to view heatmap</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings View -->
+        <section id="view-settings" class="view">
+            <div class="view-header">
+                <h1>⚙️ Settings</h1>
+            </div>
+            <div class="zones-container">
+                <!-- Webhooks -->
+                <div class="zone-editor-panel">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>🔗 Webhooks</h2>
+                        </div>
+                        <div class="form-group">
+                            <label>Webhook ID</label>
+                            <input type="text" id="webhook-id" class="form-input" placeholder="my-webhook">
+                        </div>
+                        <div class="form-group">
+                            <label>Webhook URL</label>
+                            <input type="text" id="webhook-url" class="form-input"
+                                placeholder="https://example.com/webhook">
+                        </div>
+                        <div class="form-group">
+                            <label>Events (comma-separated, or * for all)</label>
+                            <input type="text" id="webhook-events" class="form-input" value="*">
+                        </div>
+                        <button class="btn btn-primary full-width" onclick="app.addWebhook()">Add Webhook</button>
+
+                        <div id="webhooks-list" style="margin-top: 16px;"></div>
+                    </div>
+                </div>
+
+                <!-- MQTT -->
+                <div class="zone-preview-panel">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2>📡 MQTT Configuration</h2>
+                        </div>
+                        <div class="form-group">
+                            <label>Broker</label>
+                            <input type="text" id="mqtt-broker" class="form-input" value="localhost">
+                        </div>
+                        <div class="form-group">
+                            <label>Port</label>
+                            <input type="number" id="mqtt-port" class="form-input" value="1883">
+                        </div>
+                        <div class="form-group">
+                            <label>Topic Prefix</label>
+                            <input type="text" id="mqtt-topic" class="form-input" value="sentinelsight">
+                        </div>
+                        <div class="form-group">
+                            <label>Username (optional)</label>
+                            <input type="text" id="mqtt-username" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label>Password (optional)</label>
+                            <input type="password" id="mqtt-password" class="form-input">
+                        </div>
+                        <button class="btn btn-primary full-width" onclick="app.configureMqtt()">Configure MQTT</button>
+
+                        <div id="mqtt-status" style="margin-top: 16px;">
+                            <div class="meta-item">
+                                <span class="meta-label">Status</span>
+                                <span class="meta-value" id="mqtt-status-text">Not configured</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Camera Modal -->
+    <div class="modal" id="add-camera-modal">
+        <div class="modal-overlay" onclick="app.closeModal('add-camera-modal')"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Camera</h2>
+                <button class="modal-close" onclick="app.closeModal('add-camera-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Camera Name *</label>
+                    <input type="text" id="camera-name" class="form-input" placeholder="e.g., Front Entrance">
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="camera-location" class="form-input" placeholder="e.g., Building A - Floor 1">
+                </div>
+                <div class="form-group">
+                    <label>RTSP URL *</label>
+                    <input type="text" id="camera-rtsp" class="form-input" placeholder="rtsp://user:pass@ip:554/stream">
+                </div>
+                <div class="form-group">
+                    <label>Max FPS</label>
+                    <input type="number" id="camera-fps" class="form-input" value="10" min="1" max="30">
+                </div>
+                <div class="form-hint">
+                    <strong>Tip:</strong> For testing, you can use a video file path instead of RTSP URL.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="app.closeModal('add-camera-modal')">Cancel</button>
+                <button class="btn btn-primary" onclick="app.saveCamera()">Add Camera</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Detail Modal -->
+    <div class="modal" id="event-detail-modal">
+        <div class="modal-overlay" onclick="app.closeModal('event-detail-modal')"></div>
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h2>Event Details</h2>
+                <button class="modal-close" onclick="app.closeModal('event-detail-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="event-detail-content">
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>

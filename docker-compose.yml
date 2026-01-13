@@ -1,0 +1,68 @@
+# SentinelSight Docker Compose Configuration
+
+version: '3.8'
+
+services:
+  # Main application service
+  sentinelsight:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sentinelsight
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist database and snapshots
+      - ./data:/app/data
+      # Mount video files for testing (optional)
+      - ./test_videos:/app/test_videos:ro
+    environment:
+      - DEBUG=false
+      - DATABASE_URL=sqlite:///./data/sentinelsight.db
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/api/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    # Uncomment for GPU support (NVIDIA)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+    # Optional: Redis for future message queue
+    # redis:
+    #   image: redis:7-alpine
+    #   container_name: sentinelsight-redis
+    #   ports:
+    #     - "6379:6379"
+    #   volumes:
+    #     - redis_data:/data
+    #   restart: unless-stopped
+
+    # Optional: PostgreSQL for production
+    # postgres:
+    #   image: postgres:15-alpine
+    #   container_name: sentinelsight-db
+    #   environment:
+    #     POSTGRES_USER: sentinelsight
+    #     POSTGRES_PASSWORD: changeme
+    #     POSTGRES_DB: sentinelsight
+    #   volumes:
+    #     - postgres_data:/var/lib/postgresql/data
+    #   ports:
+    #     - "5432:5432"
+    #   restart: unless-stopped
+
+    # volumes:
+    #   redis_data:
+    #   postgres_data:
+
+networks:
+  default:
+    name: sentinelsight-network
